@@ -184,7 +184,8 @@ char *start = coords;		/* start of reply */
            break;
       case G_SYSTEM:					/* system status */
            strcpy(start,"localhost");
-           gethostname(start,sizeof(coords));
+           /* not the full size: a dup key can stand before it */
+           gethostname(start,sizeof(coords)-(start-coords));
            sprintf(start+strlen(start)," %d %d %d %d\n",
                       BIT_WIDE(screen),
                       BIT_HIGH(screen),
@@ -197,7 +198,7 @@ char *start = coords;		/* start of reply */
            sprintf(start,"%d %d\n",W(num),count);
            break;
       case G_FLAGS:					/* window flags */
-           sprintf(coords,"%0lx %d %d %d %d\n",
+           sprintf(start,"%0lx %d %d %d %d\n",
 						W(flags),
 						GETFCOLOR(W(style)),
 						GETBCOLOR(W(style)),

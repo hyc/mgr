@@ -185,7 +185,7 @@ char *strchr();
 	(W_REVERSE | W_STANDOUT | W_EXPOSE | W_BACKGROUND | \
 	 W_VI | W_NOINPUT | W_NOWRAP | \
 	 W_SNARFLAGS | \
-	 W_OVER | W_ABSCOORDS)		/* savable flags */
+	 W_OVER | W_ABSCOORDS | W_DUPKEY)	/* savable flags */
 
 #define INIT_FLAGS	W_BACKGROUND	/* default window creation flags */
 
