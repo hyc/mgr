@@ -24,10 +24,13 @@ BITMAP *bit_open(char *name)
   result->data = bit_initscreen(name,&(result->wide),&(result->high),
 				&(result->depth),&(result->deviceinfo));
 #ifdef USE_X11
+  if (bit_xinfo.d==NULL) { free(result); return (BITMAP*)0; }
   {
     xdinfo *xd = result->deviceinfo;
 	xd->d = bit_xinfo.p;
   }
+#else
+  if (result->data==(DATA*)0) { free(result); return (BITMAP*)0; }
 #endif
   result->x0 = 0;
   result->y0 = 0;
