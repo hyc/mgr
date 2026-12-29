@@ -3,10 +3,10 @@
 /* star-trek lock screen (sau/sdh) */
 /*}}}  */
 /*{{{  #includes*/
-#include <mgr/bitblit.h>
-#include <mgr/mgr.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <mgr/bitblit.h>
+#include <mgr/mgr.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -266,6 +266,8 @@ int main(int argc, char *argv[])
     default: while (1)
     {
       fgets(buff,sizeof(buff),stdin);
+      clearerr(stdin);
+      buff[strcspn(buff,"\n")]='\0';	/* not a part of the password */
       kill(pid,SIGALRM);	/* change directions */
       if (strcmp(pwd->pw_passwd,crypt(buff,pwd->pw_passwd)) == 0)
       {
