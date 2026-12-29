@@ -127,6 +127,10 @@ fd_set r;
 struct timeval timeout;
 
         if (mfd<0) return 0;
+#ifdef EMUMIDMSBUT
+	/* a quick click: its button up waits here, select() cannot see it */
+	if (mouse_event_buffered) return 1;
+#endif
 	FD_ZERO(&r); FD_SET(mfd, &r);
 	timeout.tv_sec = 0;
 	timeout.tv_usec = 0;
