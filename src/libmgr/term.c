@@ -267,6 +267,18 @@ int count;			/* number of menu items */
 struct menu_entry *text;	/* menu choices */
    {
    register int i, len;
+   struct termios save, buff;
+   int raw;
+
+   /* the length is wrong if the terminal turns \n into \r\n */
+
+   m_flush();
+   raw = tcgetattr(fileno(m_termout),&save) == 0 && (save.c_oflag & OPOST);
+   if (raw) {
+      buff = save;
+      buff.c_oflag &= ~OPOST;
+      tcsetattr(fileno(m_termout),TCSADRAIN,&buff);
+      }
 
    /* calculate string lengths */
 
@@ -284,6 +296,7 @@ struct menu_entry *text;	/* menu choices */
       fprintf(m_termout,"%s%c",text[i].action,m_menuchar);
 
    m_flush();
+   if (raw) tcsetattr(fileno(m_termout),TCSADRAIN,&save);
    }
 /*}}}  */
 /*{{{  m_resetflags -- change the terminal modes*/
