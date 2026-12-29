@@ -29,7 +29,8 @@ int argc;
 char **argv;
    {
    struct b_header b_buff, *head = &b_buff;
-   int w=0,h=0,d;
+   int w=0,h=0;
+   unsigned char d=1;
    int inbytes,outbytes,size;
    int reverse = 0;
    int x_flag=0;
@@ -74,7 +75,7 @@ char **argv;
 
       /* read in bitmap header */
 
-      if (!bitmaphead( stdin, &w, &h, (unsigned char *) &d, &inbytes )) {
+      if (!bitmaphead( stdin, &w, &h, &d, &inbytes )) {
          fprintf(stderr,"%s: invalid bitmap format \n",*argv);
          exit(1);
          }
