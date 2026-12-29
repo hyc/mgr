@@ -379,7 +379,7 @@ int main(argc,argv) int argc; char **argv;
       font = open_font("");
    font->ident = 0;
    /*}}}  */
-#if 0
+#ifndef USE_X11
    /*{{{  open the mouse*/
    if ((mouse=open(mouse_dev,O_RDWR)) <0) {
       perror("mgr: Can't find the mouse, or it is already in use.\n");
@@ -394,7 +394,7 @@ int main(argc,argv) int argc; char **argv;
       perror("mgr: Can't open the screen.");
       exit(2);
    }
-#if 0
+#ifndef USE_X11
    ms_init(BIT_WIDE(screen),BIT_HIGH(screen),mouse_type);
 #endif
    mousex=mousey=32;
