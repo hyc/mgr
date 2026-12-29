@@ -17,7 +17,7 @@ int m_ttyset(void)
   m_flush();
   code=tcgetattr(fileno(m_termout),&tty_save[tty_cnt]);
   buff=tty_save[tty_cnt];
-  buff.c_lflag=0;
+  buff.c_lflag&=ISIG;	/* the programs catch SIGINT to clean up */
   buff.c_oflag=0;
   buff.c_iflag=0;
   buff.c_cc[VTIME]=0;
