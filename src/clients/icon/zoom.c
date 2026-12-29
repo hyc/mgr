@@ -168,6 +168,8 @@ char *str_save();
 void clean();
 void message();
 char *get_str();
+int font_no = 0;				/* our font */
+int prompt = 0;				/* number of the prompt window */
 BITMAP *read_icon(), *set_undo();
 int get_scale(), Do_title(), write_icon();
 void	zoom(), do_bit(), 
@@ -230,7 +232,7 @@ char **argv;
    m_setmode(M_ABS);
    m_setmode(M_NOWRAP);
    SET_FUNC(BIT_NOT(BIT_DST));
-   get_font(&font_wide, &font_high);
+   font_no = get_font(&font_wide, &font_high);
    get_size(&win_x,&win_y,&win_wide,&win_high);
    get_param(0,&xmax,&ymax,&border);
 
@@ -690,7 +692,7 @@ char **argv;
               int lastx = x;
               int lasty = y;
 
-              get_font(&font_wide, &font_high);
+              font_no = get_font(&font_wide, &font_high);
               code = get_scale(&x,&y,map);
               if (code>0 || lastx != x || lasty != y) {
                  m_clear();
@@ -774,6 +776,10 @@ void
 clean(n)
 int n;
 {
+   if (prompt) {
+      m_selectwin(0);
+      m_destroywin(prompt);
+      }
    m_moveprint(0,win_high,"done...");
    m_popall();
    m_ttyreset();
@@ -877,7 +883,10 @@ int count;			/* # of menu items */
 
    *input = '\0';
    if (win) {
+      prompt = win;
       m_selectwin(win);
+      m_font(font_no);
+      m_clear();
       m_setevent(DEACTIVATED,"\n");
       m_setevent(DESTROY,"\n");
       m_setevent(RESHAPE,"\n");
@@ -905,6 +914,7 @@ int count;			/* # of menu items */
       m_selectwin(0);
       m_destroywin(win);
       m_flush();
+      prompt = 0;
       } 
    else
       message(SETMSG,"Sorry, Can't make prompt window");
