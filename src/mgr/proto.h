@@ -9,6 +9,9 @@
 #define	_PROTOTYPE(_function, _params)	_function _params
 #endif
 
+#ifdef _MINIX
+#include <compat.h>
+#else
 #ifndef __FreeBSD__
 #if 0
 _PROTOTYPE( extern int ioctl, (int _fd, int _request, .../* void *_argp */));
@@ -58,3 +61,4 @@ _PROTOTYPE( extern pid_t waitpid, (pid_t _pid, int *statusp, int options));
 _PROTOTYPE( extern int wait3, (int *statusp, int options, struct rusage *rusage));
 #endif
 #endif /* __FreeBSD__ */
+#endif /* _MINIX */

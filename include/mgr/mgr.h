@@ -378,14 +378,21 @@
 #define m_whatsat(x,y) \
 	(fprintf(m_termout,"%c%d,%d%c",m_escchar,x,y,E_GETINFO),m_flush())
 
+/* If a signal has stopped a read, stdio of Minix gives EOF from then on. */
+#ifdef _MINIX
+#define M_CLEARERR	clearerr(m_termin)
+#else
+#define M_CLEARERR	0
+#endif
+
 #define m_get()\
-	(m_flush(),fgets(m_linebuf,sizeof(m_linebuf),m_termin))
+	(m_flush(),M_CLEARERR,fgets(m_linebuf,sizeof(m_linebuf),m_termin))
 
 #define m_getchar()\
-	(getc(m_termin))
+	(M_CLEARERR,getc(m_termin))
 
 #define m_gets(buff)\
-	(m_flush(),fgets(buff,sizeof(buff),m_termin))
+	(m_flush(),M_CLEARERR,fgets(buff,sizeof(buff),m_termin))
 
 #define m_putchar(c) \
 	(putc(c,m_termout)_m_flsh)

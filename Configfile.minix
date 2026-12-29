@@ -1,0 +1,53 @@
+# Configfile for Minix 2.0.2 on the Atari ST, with a high resolution screen.
+# Copy it to Configfile and use GNU make: see README.minix.
+
+VERSION=	0.69
+MGRHOME=		/usr/mgr
+
+INCLUDEDIR=	$(MGRHOME)/include
+BINDIR=		$(MGRHOME)/bin
+SHBINDIR=	$(MGRHOME)/bin
+FONTDIR=	$(MGRHOME)/font
+HFONTDIR=	$(MGRHOME)/hfont
+ICONDIR=	$(MGRHOME)/icon
+SERVERICONDIR=	$(MGRHOME)/icon/server
+LIBDIR=		$(MGRHOME)/lib
+MANDIR=		$(MGRHOME)/man
+XBDDIR=		$(MGRHOME)/mgrbd
+
+DEFAULT_FONT=	$(FONTDIR)/default-8x16
+FONT_DPI_DEF=	-DFONT_DPI=75
+RANLIB=		true
+ZILCH=		>
+RMF=		rm -f
+DEPFILE=	/dev/null
+
+SHELL=		/bin/sh
+LEX=		flex
+CC=		gcc
+CCFLAGS=	-O
+CPPFLAGS=	-I$(INCLUDEDIR)/minix -I$(INCLUDEDIR) -D_MINIX -D_POSIX_SOURCE
+AWK=		awk
+LNS=		cp
+MKDIR=		mkdir -p
+MKDEP=		true
+MKDEPOUT=	/dev/null
+
+EMULIB=		libminix
+LIBEMU=		$(LIBDIR)/libminix.a
+EXTRALIBS=	$(LIBEMU)
+CRYPTLIB=
+
+SCREEN_DEV=	/dev/mouse
+MOUSE_DEV=	/dev/mouse
+MGRFLAGS=	-DVI -DKILL -DMGR_ALIGN -DMOUSE=P_ATARI -DTERMNAME=\"mgr\" \
+		-DEMUMIDMSBUT -DBELL -DBUCKEY -DCUT -DSTRETCH
+BITBLIT=	atari
+SYSTEM=		atari
+SCREEN=		atari
+BLITLIBFLAGS=	-fomit-frame-pointer -fstrength-reduce
+
+SERVER=		mgr
+SERVER_PERM=	4755
+SERVER_MEM=	500000
+BITBLIT_PERM=	755

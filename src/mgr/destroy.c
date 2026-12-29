@@ -159,6 +159,7 @@ int destroy(win) register WINDOW *win;
 
       set_dead(win);
 
+#ifndef _MINIX	/* the main loop looks for dead children */
       /* wait for shell to die */
 
       dbgprintf('d',(stderr,"waiting for ...")); fflush(stderr);
@@ -174,6 +175,7 @@ int destroy(win) register WINDOW *win;
             }
 	 dbgprintf('d',(stderr,"wait_nohang returns %d\r\n",wpid));
          }
+#endif
       next_window--; 
       }
 

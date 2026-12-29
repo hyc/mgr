@@ -134,11 +134,13 @@ void set_size(WINDOW *win)
   if (W(flags)&W_NOREPORT) return;	/* just return if user requested */
   if (W(text.wide) > 0)
   {
-    set_winsize(ACTIVE(to_fd),W(text.high)/FSIZE(high),W(text.wide)/FSIZE(wide));
+    set_winsize(ACTIVE(to_fd),W(text.high)/FSIZE(high),W(text.wide)/FSIZE(wide),
+                W(text.high),W(text.wide));
   }
   else
   {
-    set_winsize(W(to_fd),BIT_HIGH(W(window))/FSIZE(high),BIT_WIDE(W(window))/FSIZE(wide));
+    set_winsize(W(to_fd),BIT_HIGH(W(window))/FSIZE(high),BIT_WIDE(W(window))/FSIZE(wide),
+                BIT_HIGH(W(window)),BIT_WIDE(W(window)));
   }
 }
 /*}}}  */
@@ -1394,9 +1396,30 @@ int put_window(WINDOW *win, unsigned char *buff, int buff_count)
         default:
                    if (W(y) > T_HIGH) 
                       W(y) = T_HIGH-fsizehigh;
+#ifdef _MINIX
+                   {
+                   /* print all characters up to the next control character
+                    * or the end of the line in one go
+                    */
+                   register int n = 1;
+                   register int room = buff_count - indx;
+
+                   if (room > 1 && *buff >= ' ') {
+                      int fit = (T_WIDE - W(x)) / fsizewide;
+
+                      if (fit < room) room = fit;
+                      while (n < room && *buff >= ' ') buff++, n++;
+                      }
+                   bit_string(text,W(x),W(y)-fsizehigh,fsizewide,fsizehigh,
+                              W(style),W(font)->glyph+offset,buff-n,n);
+                   indx += n-1;
+                   W(x) += n*fsizewide;
+                   }
+#else
                    PUT_CHAR(text,W(x),W(y),W(font),W(style),offset+c);
 
                    W(x) += fsizewide;
+#endif
                    if (W(x)+fsizewide > T_WIDE && !(W(flags)&W_NOWRAP)) {
                       if (Do_clip()) {
                          Set_cliphigh(W(x)+W(text).x + fsizewide,0);

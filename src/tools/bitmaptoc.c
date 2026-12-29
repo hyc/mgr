@@ -65,16 +65,24 @@ static void dofile(filename) char *filename;
 
   cp = (unsigned char *)BIT_DATA(map);
   endp = cp + bit_size(BIT_WIDE(map),BIT_HIGH(map),BIT_DEPTH(map));
+#ifdef _MINIX
+  /* longs, not chars, or the data can start at an odd address */
+  printf("unsigned long %s_data[%d] = {\n\t", name, (int)(endp - cp) / 4);
+  for (i=1; cp<endp; cp+=4,i++)
+    printf("0x%02x%02x%02x%02x%s", cp[0], cp[1], cp[2], cp[3],
+           i%6 ? ", " : ",\n\t");
+#else
   printf("char %s_data[%d] = {\n\t", name, endp - cp);
   for (i=1; cp<endp; cp++,i++)
     printf("0%03o%s", *cp, i%10 ? ", " : ",\n\t");
+#endif
   printf("\n\t};\n");
 
   /* print out header */
 
   printf("bit_static(%s, %d, %d, %s_data, 1, 0);\n", name,
          BIT_WIDE(map), BIT_HIGH(map), name);
-  free( map);
+  bit_destroy(map);
 }
 /*}}}  */
 

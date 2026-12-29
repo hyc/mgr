@@ -22,6 +22,9 @@
 #include <stdio.h>
 #include <termios.h>
 #include <unistd.h>
+#ifdef _MINIX
+#include <sys/time.h>
+#endif
 
 #include "defs.h"
 
@@ -62,13 +65,15 @@ static int getapty()
    int i;
    int pty_fd;
 
-#if 0
+#ifdef _MINIX
    line[5] = 'p';
    for(line[8]='p';line[8]<='t';line[8]++)
       for (i=0;i<=16;i++) {
 	 line[9]="0123456789abcdef"[i%16];
 	 if ((pty_fd=open(line,O_RDWR))>=0) {
 	    line[5] = 't';
+	    fcntl(pty_fd,F_SETFD,FD_CLOEXEC);
+	    select_forget(pty_fd);
 	    return(pty_fd);
 	 }
       }
@@ -134,6 +139,10 @@ int get_command(argv,file) char **argv; int *file;
    char *name;
    char *shell = getenv("SHELL");
    char *arg[2];
+#ifdef _MINIX
+   int sync[2];					/* see below */
+   char c;
+#endif
    /*}}}  */
 
    if (argv == (char **) 0 )
@@ -150,9 +159,29 @@ int get_command(argv,file) char **argv; int *file;
    if ((*file=getapty())<0)
       return(-1);
 
+#ifdef _MINIX
+   /* Parent and child use the same memory in turns after a fork, and each
+    * change of turns copies all of it.  So wait until the child has started
+    * the program: that closes the pipe.
+    */
+   if (pipe(sync) < 0) {
+      close(*file);
+      return(-1);
+   }
+   fcntl(sync[1],F_SETFD,FD_CLOEXEC);
+   pid = fork();
+   if (pid != 0) {
+      close(sync[1]);
+      if (pid > 0) read(sync[0],&c,1);
+      close(sync[0]);
+      if (pid < 0) close(*file);
+      return(pid);
+   }
+#else
    pid = fork();
    if (pid != 0)
       return( pid); /*  parent side of fork, or error */
+#endif
 
    /*  child side of fork*/
    /*{{{  set signal handlers to default*/
@@ -162,6 +191,9 @@ int get_command(argv,file) char **argv; int *file;
    /*{{{  void association with controlling terminal*/
    tty_slots = getdtablesize();
    for(i=0;i<tty_slots;i++)
+#ifdef _MINIX
+      if (i != sync[1])
+#endif
       close(i);
 
 #ifdef NO_SETSID
@@ -193,10 +225,17 @@ int get_command(argv,file) char **argv; int *file;
       uid_t uid = getuid();
       gid_t gid = getgid();
 
+#ifdef _MINIX
+      chmod(line,0600);
+      chown(line,uid,gid);
+      setgid(gid);
+      setuid(uid);
+#else
       fchmod(fd,0600);
       fchown(fd,uid,gid);
       setreuid(uid,uid);
       setregid(gid,gid);
+#endif
    }
    if (open(line,O_WR_MAYBE_RD)!=1) {
       perror("mgr: internal error with opening fd 1");
@@ -218,6 +257,10 @@ int get_command(argv,file) char **argv; int *file;
    /*}}}  */
    /*{{{  start the command*/
    putenv("TERM=" TERMNAME);
+#ifdef _MINIX
+   /* putenv() of Minix can move the environment, and "environ" stays */
+   { extern char ***_penviron; environ = *_penviron; }
+#endif
    execve(name,argv,environ);
    _exit(1);
    return(-1);    /* for lint, of course */

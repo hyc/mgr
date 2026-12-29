@@ -76,6 +76,22 @@ static int log_now=0;
 #endif
 /*}}}  */
 
+#ifdef _MINIX
+#define SLOW_POLL	2	/* look for dead children every 2 seconds */
+
+/*{{{  reap -- look for dead children, there is no signal for that*/
+static void reap(void)
+{
+  WINDOW *win;
+  pid_t pid;
+  int status;
+
+  while ((pid = waitpid(-1,&status,WNOHANG)) > 0)
+    for (win=active; win!=(WINDOW*)0; win=W(next))
+      if (W(pid)==pid && !(W(flags)&W_NOKILL)) W(flags) |= W_DIED;
+}
+/*}}}  */
+#else
 /*{{{  sig_child -- catch dead children*/
 static void sig_child(sig) int sig;
 {
@@ -114,6 +130,7 @@ static void sig_child(sig) int sig;
   signal(SIGCHLD,sig_child);
 }
 /*}}}  */
+#endif
 /*{{{  sig_share -- switch logging on/off*/
 static void sig_share(int n)
 {
@@ -140,6 +157,9 @@ int mouse;
 #ifdef USE_X11
 	  mousex = evx;
 	  mousey = evy;
+#elif defined(_MINIX)
+      mousex += dx;
+      mousey -= dy;
 #else
       mousex += 2*dx;
       mousey -= 2*dy;
@@ -159,6 +179,10 @@ int mouse;
 int mouse_reopen()
 {
   mfd=open(mouse_dev,O_RDWR);
+#ifdef _MINIX
+  fcntl(mfd,F_SETFD,FD_CLOEXEC);
+  select_forget(mfd);
+#endif
   ms_init(BIT_WIDE(screen),BIT_HIGH(screen),mouse_type);
   return(mfd);
 }
@@ -386,6 +410,10 @@ int main(argc,argv) int argc; char **argv;
       exit(1);
       }
    mfd=mouse;
+#ifdef _MINIX
+   /* the programs that MGR starts must not keep it open */
+   fcntl(mouse,F_SETFD,FD_CLOEXEC);
+#endif
    /*}}}  */
 #endif
    /*{{{  find screen*/
@@ -420,8 +448,10 @@ int main(argc,argv) int argc; char **argv;
       case SIGUSR1:     /* experimental logging stuff */
       case SIGUSR2:     signal(i,sig_share);
                         break;
+#ifndef _MINIX
       case SIGCHLD:     signal(SIGCHLD,sig_child);
                         break;
+#endif
       case SIGILL:	/* <= 3.0 abort gererates this one */
       case SIGCONT:
       case SIGIOT:	/* 3.2 abort generates this (gee thanks, SUN!) */
@@ -512,8 +542,20 @@ int main(argc,argv) int argc; char **argv;
 	 poll_time = &set_poll;
       }
       else
+#ifdef _MINIX
+	 {
+	    set_poll.tv_sec = SLOW_POLL;
+	    set_poll.tv_usec = 0;
+	    poll_time = &set_poll;
+	 }
+#else
 	 poll_time = NULL;
-      if (select(FD_SETSIZE,&reads,0,0,poll_time) <0) {
+#endif
+      i = select(FD_SETSIZE,&reads,0,0,poll_time);
+#ifdef _MINIX
+      if (i == 0 && poll_time->tv_sec == SLOW_POLL) reap();
+#endif
+      if (i <0) {
 #ifdef DEBUG
          dbgprintf('l',(stderr,"select failed %ld->%ld\r\n",
 		       (int)HD(reads), (int) (HD(mask) & ~HD(to_poll))));
@@ -611,8 +653,13 @@ int main(argc,argv) int argc; char **argv;
                }
             else {
                FD_CLR( W(from_fd), &to_poll);
+#ifdef _MINIX
+	       /* the last program has closed the terminal */
+               if (W(max) == 0 || errno != EAGAIN) W(flags) |= W_DIED;
+#else
 #ifdef KILL
                if (W(flags)&W_NOKILL) W(flags) |= W_DIED;
+#endif
 #endif
 #ifdef DEBUG
                if(debug) {

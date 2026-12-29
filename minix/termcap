@@ -1,0 +1,8 @@
+
+# MGR, the Bellcore window manager
+px|mgr|Bellcore MGR window:\
+	:am:bs:li#24:co#80:\
+	:al=\Ea:AL=\E%da:cd=\EC:ce=\Ec:cl=^L:cm=\E%r%d,%dM:cs=\E%d,%dt:\
+	:dc=\EE:dl=\Ed:DL=\E%dd:do=\Ef:ic=\EA:md=\E2n:me=\E0n:mr=\E1n:\
+	:nd=\Er:se=\E0n:so=\E1n:ta=^I:ue=\E0n:up=\Eu:us=\E4n:ve=\Ev:vs=\EV:\
+	:kb=^H:ku=\E[A:kd=\E[B:kr=\E[C:kl=\E[D:kh=\E[H:

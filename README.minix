@@ -1,0 +1,112 @@
+MGR 0.69 on Minix 2.0 for the Atari ST
+======================================
+
+This is the Bellcore window system MGR for Minix 2.0.2 and 2.0.4 on an Atari ST,
+Mega ST, STE or Mega STE with the monochrome monitor (640x400) and 4 MB of memory.
+The port is from December 2026.
+
+Use
+---
+Log in on the console and type:  mgr
+Press a key when the start screen shows.
+
+Left mouse button, hold it, choose, release:
+  on the desktop          new window, redraw, quit
+  on another window       makes it active: it gets the keyboard
+  on the active window    move, stretch, cut, paste, bury, destroy
+
+Right button              an event for the program (paints in mgrsketch)
+Both buttons together     the menu of the program (browse, mgrsketch, ...)
+
+New window: choose "new window", hold the left button at one corner, pull to
+the other corner, release. In "stretch" and here the corner moves 2 pixels for
+1 step of the mouse.
+
+Keys, with Alternate:
+  n  new window, 80x24       space  next window      1 ... 8  that window
+  c  cut text                p      paste            l  clear the window
+  h  window to the back      R      redraw all       Q  quit (with Shift)
+  z  suspend: a shell without MGR, "exit" goes back
+
+Delete stops a program (it is the interrupt key of Minix).
+Alternate-Undo shows the next text console, while MGR goes on.
+
+Try:  mgr -s /usr/mgr/demo      seven windows with demo programs
+      mgrsketch                 paint
+      maze                      a 3D maze; keys f, l, r, b, q
+      browse /usr/mgr/icon/*    the icons
+      grav, clock2, ico, hilbert, stringart, walk, bounce, mgreyes
+      archaic                   a web browser, if it is in /usr/local/bin
+In a window TERM is "mgr"; vi, elvis, more and others know it.
+
+  /usr/mgr/mgrc         the first windows; your own file is $HOME/.mgrc
+  /usr/mgr/font/.mgrc   the list of fonts
+  /usr/mgr/bin          the server and the programs (mgr sets PATH)
+  /usr/mgr/man          man pages: "man mgr" in a window; outside of MGR
+                        "man -M /usr/mgr/man mgr"
+
+There can be 8 windows, because the kernel has 8 pseudo terminals (NR_PTYS).
+MGR takes 0.6 MB, a window with a shell 0.13 MB.
+
+Speed on a Mega STE with 16 MHz: MGR starts in 5 seconds, a window shows 1000
+characters each second when it scrolls. The plain text console does 1900.
+A picture of 632x330 pixels that a program sends takes 2 seconds.
+
+Kernel
+------
+MGR needs a kernel with the mouse driver kernel/stmouse.c. The patches for 2.0.2
+and 2.0.4, and a package with MGR and the kernels ready to use, are here:
+http://osarchive.dmtr.ru/apps/mgr/mgr-0.69-minix-atari.tar.lz
+
+The driver has:
+
+  /dev/mouse (4/64)   one program opens it; it reads 3 bytes for each event:
+                      0xF8 | buttons (2 = left, 1 = right), dx, dy
+  MSIOGRAPH MSIOTEXT  switch text output on the screen off and on
+  MSIOWAIT            waits for input on several terminals, like select()
+
+The kernel also takes the window size (TIOCSWINSZ) on the master side of a
+pseudo terminal, and the last close of a terminal ends all reads and writes that
+still wait there. Without that, a window that is destroyed could make its
+terminal useless until the next boot.
+
+<sys/mouse.h> describes the ioctls. libminix has select(), gettimeofday(), usleep()
+and other calls of BSD that MGR uses, made from these.
+
+Build
+-----
+Needs Minix 2.0.2 with that kernel, gcc-ack, GNU make and 4 MB. The programs run
+on 2.0.4 as they are. As root, in the top folder:
+
+  chmem =180000 `which gmake`
+  chmem =700000 /usr/local/gnu/bin/gcc-ack-ld
+  sh minix/build.sh
+
+This takes about 25 minutes at 32 MHz. Nobody else may be logged in, or the
+memory is too small. The compiler can't run beside MGR. The network takes
+memory too: with it put_window.c is compiled without -O. For the fast version
+build it without the network, or give the emulator 8 MB (hatari --memsize 8192).
+"sh minix/build.sh server" or "clients" builds one part, "clean" removes all
+that was built.
+
+It installs all fonts of MGR, almost 600. ls has not enough memory for such a
+folder: chmem =100000 /bin/ls
+
+The original gcc-ack-cc1 writes wrong floating point constants (0.5 becomes
+2^62). ico, clock2 and others need the repaired compiler and library: they are in
+the package too.
+
+Not here
+--------
+mgrlogin, pilot, mgrload, mgrbd, mphoon, hpmgr, texmgr, pgs, sound and colour.
+The game maze is for one player: this port has no network game.
+
+Files of the port
+-----------------
+  Configfile.minix            settings, copied to Configfile
+  minix/                      build script, start script, termcap, start files
+  include/minix/              headers that Minix lacks or that need help
+  src/libminix/               the BSD calls
+  src/libbitblit/atari/       bit block transfer for the Atari screen;
+                              test_blit checks it against a slow, simple one,
+                              bit_string draws a run of characters

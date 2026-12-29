@@ -29,10 +29,16 @@
 #include <stdio.h>
 #include <errno.h>
 #include <sys/types.h>
+#ifdef _MINIX
+#define NO_NET		/* one player */
+#include <sys/time.h>
+#include <unistd.h>
+#else
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netdb.h>
 #include <arpa/inet.h>
+#endif
 /*}}}  */
 
 int Redraw = 1;
@@ -329,22 +335,26 @@ UpdateOther () {
     DrawArrow (s -> position, s -> direction);
 }
 
+#ifndef NO_NET
 struct sockaddr_in  sock_in, sout;
 
 int     RecvSocket,
         SendSocket,
         rmask;
+#endif
 
 main( argc, argv )
 int	argc;
 char	*argv[];
 {
     char *getenv();
+#ifndef NO_NET
     int net;
     struct hostent *hp;
     struct servent *sp;
     struct netent  *np;
     char host[32];
+#endif
     int id;
 
     ckmgrterm( *argv );
@@ -364,6 +374,9 @@ char	*argv[];
     m_setraw();
     m_setnoecho();
 
+#ifdef NO_NET
+    id = 0;
+#else
     if ((RecvSocket = socket (AF_INET, SOCK_DGRAM, 0)) < 0)
        perror("recv socket");
     if ((SendSocket = socket (AF_INET, SOCK_DGRAM, 0)) < 0)
@@ -390,6 +403,7 @@ char	*argv[];
            hp->h_name, sp->s_port, net, sp->s_name);
     if (bind (RecvSocket, &sock_in, sizeof sock_in) < 0)
 	perror ("bind");
+#endif
 
     me.id = (getpid () << 16) + id;
 
@@ -397,12 +411,14 @@ char	*argv[];
     while (1) {
 	    me.position = position;
 	    me.direction = direction;
+#ifndef NO_NET
 	    if (sp>0 && sendto (SendSocket, (char *) &me, sizeof me, 0, &sout, sizeof sout)
                         != sizeof me)
 		perror ("sendto");
             else
                 dprintf(stderr,"Sent %d %d %d\n",
                         me.id,me.direction,me.position);
+#endif
 	if (Redraw) {
             m_getwindowsize(&swidth,&sheight);
             m_getfontsize(&fwidth,&fheight);
@@ -420,6 +436,9 @@ char	*argv[];
 	{
 	    register    op = position;
 	    register    c;
+#ifdef NO_NET
+	    m_flush();
+#else
 	    while (1) {
 		int     raction = rmask;
 		m_flush();
@@ -438,6 +457,7 @@ char	*argv[];
 		if (Redraw || (raction & (1 << fileno (m_termin))))
 		    break;
 	    };
+#endif
 	    if (!Redraw) {
 		c = getc (m_termin);
 	        M_func(BIT_OR);

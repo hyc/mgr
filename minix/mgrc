@@ -1,0 +1,9 @@
+# The windows that MGR starts with, if there is no .mgrc in your home folder.
+# window <x> <y> <wide> <high> <font>: a c after the size counts characters.
+# The fonts are in /usr/mgr/font/.mgrc.
+
+window 582 6 5c 1c
+shell clock -s
+window 4 114 80c 24c 3
+active
+done

@@ -1,0 +1,17 @@
+# Seven windows with the demo programs:  mgr -s /usr/mgr/demo
+
+window 582 6 5c 1c
+shell clock -s
+window 4 4 120 84
+shell mgreyes
+window 130 4 220 180
+shell ico
+window 356 4 220 180
+shell stringart
+window 4 94 120 120
+shell walk
+window 4 220 120 120
+shell bounce -s
+window 130 190 80c 24c 5
+active
+done

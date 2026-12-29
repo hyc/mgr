@@ -12,6 +12,7 @@
 #include <string.h>
 #include <time.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 /**************************************************************************
  *
@@ -52,14 +53,25 @@ int main(argc,argv) int argc; char **argv;
           head.baseline, head.count, head.start);
    printf("\t};\n\n");
 
+#ifdef _MINIX
+   printf("unsigned long %s_image[] = {\n\t",argv[1]);
+#else
    printf("char %s_image[] = {\n\t",argv[1]);
+#endif
 
 	size = ((head.wide*head.count)+31)&~31; /* fonts always 32 bit padded */
 
    /* This is what I would call an ugly hack */
    while(sum++<(size*head.high)>>3) {
       c = getchar();
+#ifdef _MINIX
+      /* longs, not chars, or the data can start at an odd address */
+      if (sum%4 == 1) printf("0x");
+      printf("%02x",(unsigned char)c);
+      if (sum%4 == 0) printf(",%s",sum%24?"":"\n\t");
+#else
       printf("0x%02x,%s",(unsigned char)c,sum%12?"":"\n\t");
+#endif
       }
    printf("\n\t};\n\n");
    printf("bit_static(%s,%d,%d,%s_image,1,0);\n",

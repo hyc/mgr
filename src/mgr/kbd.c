@@ -110,7 +110,7 @@ void bell_on(void)
     return;
   }
 #  endif
-#  ifdef linux
+#  if defined(linux) || defined(_MINIX)
   /* This does not work on Suns, because you are logged in on /dev/console,
   so console redirection brings that prompt back as output to the window ...
   On Linux you can't login with /dev/console as terminal, so this is safe. */

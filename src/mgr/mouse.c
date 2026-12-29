@@ -93,10 +93,10 @@ static int mtype = MOUSE;
 #else
 static int mtype = 0;
 #endif
-static const int mbaud = B1200;		/* 1200 baud default */
-static const int msample = 100;		/* sample rate for Logitech mice */
-static const int mdelta = 25;		/* x+y movements more than 25 pixels..*/
-static const int maccel = 2;		/* ..are multiplied by 2. */
+static int mbaud = B1200;		/* 1200 baud default */
+static int msample = 100;		/* sample rate for Logitech mice */
+static int mdelta = 25;		/* x+y movements more than 25 pixels..*/
+static int maccel = 2;		/* ..are multiplied by 2. */
 
 #define limit(n,l,u)	n = ((n) < (l) ? (l) : ((n) > (u) ? (u) : (n)))
 #define abs(x)		(((x) < 0) ? -(x) : (x))
@@ -107,7 +107,7 @@ static int x = 32, y = 32;
 static int buttonwas = 0;
 int mfd = -1;
 
-static const unsigned short cflag[7] =
+static const unsigned short cflag[8] =
 {
       (CS7                   | CREAD | CLOCAL | HUPCL ),   /* MicroSoft */
       (CS8 | CSTOPB          | CREAD | CLOCAL | HUPCL ),   /* MouseSystems 3 */
@@ -115,10 +115,11 @@ static const unsigned short cflag[7] =
       (CS8 | PARENB | PARODD | CREAD | CLOCAL | HUPCL ),   /* MMSeries */
       (CS8 | CSTOPB          | CREAD | CLOCAL | HUPCL ),   /* Logitech */
       0,						   /* PS/2 */
-      0                                                    /* BusMouse */
+      0,                                                   /* BusMouse */
+      0                                                    /* Atari */
 };
 
-static const unsigned char proto[7][5] =
+static const unsigned char proto[8][5] =
 {
     /*  hd_mask hd_id   dp_mask dp_id   nobytes */
     { 	0x40,	0x40,	0x40,	0x00,	3 	},  /* MicroSoft */
@@ -127,7 +128,8 @@ static const unsigned char proto[7][5] =
     {	0xe0,	0x80,	0x80,	0x00,	3	},  /* MMSeries */
     {	0xe0,	0x80,	0x80,	0x00,	3	},  /* Logitech */
     {	0xc0,	0x00,	0x00,	0x00,	3	},  /* PS/2 */
-    {	0xf8,	0x80,	0x00,	0x00,	5	}   /* BusMouse */
+    {	0xf8,	0x80,	0x00,	0x00,	5	},  /* BusMouse */
+    {	0xfc,	0xf8,	0x00,	0x00,	3	}   /* Atari */
 };
 
 static void
@@ -145,7 +147,7 @@ ms_setspeed(const int old, const int new,
     tty.c_cc[VTIME] = 0;
     tty.c_cc[VMIN] = 1;
     tty.c_cflag = c_cflag;
-#ifndef __FreeBSD__
+#if !defined(__FreeBSD__) && !defined(_MINIX)
     tty.c_line = 0;
 #endif
 
@@ -194,10 +196,11 @@ ms_init(int screen_w, int screen_h, char *mouse_type)
 	else if (strcasecmp(mouse_type,"logitech")==0)       mtype = 4;
 	else if (strcasecmp(mouse_type,"ps2")==0)            mtype = 5;
 	else if (strcasecmp(mouse_type,"busmouse")==0)       mtype = 6;
+	else if (strcasecmp(mouse_type,"atari")==0)          mtype = 7;
     }
 
     init = 1;
-    if (mtype != P_BM && mtype != P_PS2)
+    if (mtype != P_BM && mtype != P_PS2 && mtype != P_ATARI)
     {
 	ms_setspeed(B9600, mbaud, cflag[mtype]);
 	ms_setspeed(B4800, mbaud, cflag[mtype]);
@@ -237,6 +240,18 @@ get_ms_event(struct ms_event *ev)
     if (init == 0) ms_init(mx,my,0);
     if (mfd == -1)
 	return -1;
+    if (mtype == P_ATARI)
+    {
+	/* Minix gives a whole packet to each read() */
+	if (read(mfd, buf, 3) != 3 || (buf[0] & 0xfc) != 0xf8)
+	{
+	    ev->ev_code = MS_NONE;
+	    ev->ev_butstate = buttonwas;
+	    ev->ev_dx = ev->ev_dy = 0;
+	    return -1;
+	}
+	goto complete;
+    }
     if (read(mfd, &buf[0], 1) != 1)
     	return -1;
 restart:
@@ -257,6 +272,7 @@ restart:
 	    goto restart;
     }
 
+complete:
 /* construct the event */
     switch (mtype)
     {
@@ -291,6 +307,11 @@ restart:
 	    ev->ev_butstate = (~buf[0]) & 0x07;
 	    dx =   (char)buf[1];
 	    dy = - (char)buf[2];
+	    break;
+	case P_ATARI:           /* Atari ST with Minix */
+	    ev->ev_butstate = ((buf[0] & 0x2) << 1) | (buf[0] & 0x1);
+	    dx = (char)buf[1];
+	    dy = (char)buf[2];
 	    break;
     }
 

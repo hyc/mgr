@@ -15,6 +15,7 @@
 #include <mgr/font.h>
 #undef P_ALL
 #include <sys/wait.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -427,6 +428,34 @@ void set_console(WINDOW *win, int on)
   }
 }
 /*}}}  */
+#ifdef _MINIX
+/*{{{  suspend_shell -- run a shell on the console until it ends*/
+static void suspend_shell(void)
+{
+   char *shell = getenv("SHELL");
+   pid_t pid;
+   int status;
+
+   if (shell == NULL || *shell == '\0') shell = "/bin/sh";
+   fprintf(stderr,"\r\nMGR waits.  Type exit to go back to it.\r\n");
+   signal(SIGINT, SIG_IGN);
+   signal(SIGQUIT, SIG_IGN);
+   if ((pid = fork()) == 0) {
+      setgid(getgid());
+      setuid(getuid());
+      signal(SIGINT, SIG_DFL);
+      signal(SIGQUIT, SIG_DFL);
+      execl(shell, shell, (char *) 0);
+      _exit(127);
+   }
+   if (pid > 0)
+      while (waitpid(pid,&status,0) < 0 && errno == EINTR)
+         ;
+   signal(SIGINT, catch);
+   signal(SIGQUIT, SIG_DFL);
+}
+/*}}}  */
+#endif
 /*{{{  suspend -- suspend MGR*/
 void suspend(void)
    {
@@ -447,15 +476,22 @@ void suspend(void)
    reset_tty(0);
    kbd_reset();
    close(mouse);
+#ifdef _MINIX
+   select_forget(mouse);
+#endif
    reset_tty(0);
 
    do_cmd( 's' );	/* do the suspention command */
 
+#ifdef _MINIX
+   suspend_shell();	/* no job control */
+#else
    /* courtesy DVW */
    signal(SIGTSTP, SIG_DFL);
    kill(0,SIGTSTP);			/* send stop signal to self */
    sleep(1);				/* wait for CONT signal */
    signal(SIGTSTP, catch);
+#endif
 
    if (set_kbd(1) != 0) {	/* reopen kbd (as 0) */
       _quit();
@@ -604,8 +640,13 @@ int systemcmd(command) char *command;
       
                 int uid = getuid();
                 int gid = getgid();
+#ifdef _MINIX
+                setgid(gid);
+                setuid(uid);
+#else
                 setreuid(uid,uid);
                 setregid(gid,gid);
+#endif
 
 		close(0);
 		open("/dev/null",O_RDONLY);
@@ -615,8 +656,12 @@ int systemcmd(command) char *command;
         }
         istat = signal(SIGINT, SIG_IGN);
         qstat = signal(SIGQUIT, SIG_IGN);
+#ifdef _MINIX	/* leave the windows' children to the main loop */
+        w = waitpid(pid,&status,0);
+#else
         while ((w = wait(&status)) != pid && w != -1)
                 ;
+#endif
         if (w == -1)
                 status = -1;
         signal(SIGINT, istat);

@@ -15,6 +15,7 @@
 #define P_LOGI		4
 #define P_PS2		5
 #define P_BM		6
+#define P_ATARI		7
 
 struct ms_event {
     enum { MS_NONE, MS_BUTUP, MS_BUTDOWN, MS_MOVE, MS_DRAG } ev_code;

@@ -268,7 +268,11 @@ void down_load(win,window,text) register WINDOW *win; BITMAP *window, *text;
         dbgprintf('y',(stderr,"saving bitmap %d x %d on %s (%d)\n",
 		      BIT_WIDE(b),BIT_HIGH(b),W(snarf),fileno(fp)));
         if (exists<0)	/* file just created */
+#ifdef _MINIX
+        chown(W(snarf),getuid(),getgid());
+#else
         fchown(fileno(fp),getuid(),getgid());
+#endif
         bitmapwrite( fp, b);
         fclose(fp);
         dbgprintf('y',(stderr,"saved on %s\n",W(snarf)));
