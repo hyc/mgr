@@ -14,7 +14,7 @@ OBJS=		texmgr.o misc.o libtex/libtex.a
 all:		texmgr
 
 texmgr:		$(OBJS)
-		$(CC) $(LDFLAGS) -o texmgr $(OBJS) $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o texmgr $(OBJS) $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 texmgr.o:	libtex/dvistuff.h
 
@@ -30,11 +30,11 @@ depend:
 
 clean:
 		$(RMF) $(OBJS)
-		(cd libtex; make clean)
+		(cd libtex; $(MAKE) clean)
 
 clobber:
 		$(RMF) $(OBJS) texmgr
-		(cd libtex; make clobber)
+		(cd libtex; $(MAKE) clobber)
 		$(ZILCH) $(DEPFILE)
 
 include $(DEPFILE)

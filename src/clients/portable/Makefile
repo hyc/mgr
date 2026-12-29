@@ -4,21 +4,21 @@ TARGETS=	$(GROPBM) hpmgr ico ify mgrload mgrplot mgrsketch mphoon pgs sh simple 
 ALLTARGETS=	gropbm    hpmgr ico ify mgrload mgrplot mgrsketch mphoon pgs sh simple texmgr    text2font
 
 all:
-		for i in $(TARGETS); do (cd $$i; make all); done
-		(cd xbd; make -f Makefile.mgr all)
+		for i in $(TARGETS); do (cd $$i; $(MAKE) all); done
+		(cd xbd; $(MAKE) -f Makefile.mgr all)
 
 install:
-		for i in $(TARGETS); do (cd $$i; make install); done
-		(cd xbd; make -f Makefile.mgr install)
+		for i in $(TARGETS); do (cd $$i; $(MAKE) install); done
+		(cd xbd; $(MAKE) -f Makefile.mgr install)
 
 depend:
-		for i in $(TARGETS); do (cd $$i; make depend); done
-		(cd xbd; make -f Makefile.mgr depend)
+		for i in $(TARGETS); do (cd $$i; $(MAKE) depend); done
+		(cd xbd; $(MAKE) -f Makefile.mgr depend)
 
 clean:
-		for i in $(ALLTARGETS); do (cd $$i; make clean); done
-		(cd xbd; make -f Makefile.mgr clean)
+		for i in $(ALLTARGETS); do (cd $$i; $(MAKE) clean); done
+		(cd xbd; $(MAKE) -f Makefile.mgr clean)
 
 clobber:
-		for i in $(ALLTARGETS); do (cd $$i; make clobber); done
-		(cd xbd; make -f Makefile.mgr clobber)
+		for i in $(ALLTARGETS); do (cd $$i; $(MAKE) clobber); done
+		(cd xbd; $(MAKE) -f Makefile.mgr clobber)

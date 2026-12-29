@@ -5,6 +5,8 @@ OBJS=		bitmapread.o bitmapwrite.o bit_load.o bit_save.o
 
 all:		$(OBJS)
 
+$(OBJS):	screen.h
+
 screen.h:
 		$(LNS) ../$(BITBLIT)/$(SCREEN).h screen.h
 

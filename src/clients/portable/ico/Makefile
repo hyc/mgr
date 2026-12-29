@@ -12,7 +12,7 @@ depend:
 		$(MKDEP) $(MKDEPFLAGS) $(CPPFLAGS) *.c > $(MKDEPOUT)
 
 ico:		ico.o
-		$(CC) -o $@ ico.o -lm $(LIBDIR)/libmgr.a
+		$(CC) -o $@ ico.o -lm $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 clean:
 		$(RMF) ico.o

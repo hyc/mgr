@@ -16,16 +16,16 @@ play_data:	play_data.o getshort.o
 		$(CC) $(LDFLAGS) -o $@ play_data.o getshort.o $(LIBDIR)/libbitblit.a $(EXTRALIBS)
 
 get_maps:	get_maps.o getshort.o
-		$(CC) $(LDFLAGS) -o $@ get_maps.o getshort.o $(LIBDIR)/libbitblit.a
+		$(CC) $(LDFLAGS) -o $@ get_maps.o getshort.o $(LIBDIR)/libbitblit.a $(EXTRALIBS)
 
 to_ascii:	to_ascii.o getshort.o
-		$(CC) $(LDFLAGS) -o $@ to_ascii.o getshort.o $(LIBDIR)/libbitblit.a
+		$(CC) $(LDFLAGS) -o $@ to_ascii.o getshort.o $(LIBDIR)/libbitblit.a $(EXTRALIBS)
 
 to_binary:	to_binary.o putshort.o
-		$(CC) $(LDFLAGS) -o $@ to_binary.o putshort.o $(LIBDIR)/libbitblit.a
+		$(CC) $(LDFLAGS) -o $@ to_binary.o putshort.o $(LIBDIR)/libbitblit.a $(EXTRALIBS)
 
 shrink:		shrink.o shrink_map.o putshort.o getshort.o
-		$(CC) $(LDFLAGS) -o $@ shrink.o shrink_map.o putshort.o getshort.o $(LIBDIR)/libbitblit.a
+		$(CC) $(LDFLAGS) -o $@ shrink.o shrink_map.o putshort.o getshort.o $(LIBDIR)/libbitblit.a $(EXTRALIBS)
 
 depend:
 		$(MKDEP) $(MKDEPFLAGS) $(_CPPFLAGS) *.c > $(MKDEPOUT)

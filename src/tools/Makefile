@@ -12,7 +12,7 @@ bitmaptoc:	bitmaptoc.c ../libbitblit/libbitblit.a screen.h
 		$(CC) $(CFLAGS) bitmaptoc.c ../libbitblit/libbitblit.a $(EXTRALIBS) -o $@
 
 ../libbitblit/libbitblit.a:
-		(cd ../libbitblit; make all)
+		(cd ../libbitblit; $(MAKE) all)
 
 screen.h:	../libbitblit/$(BITBLIT)/$(SCREEN).h
 		$(RMF) screen.h

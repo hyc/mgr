@@ -7,10 +7,10 @@ PRGS=		font2text text2font
 all:		$(PRGS)
 
 text2font:	text2font.c
-		$(CC) $(CFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a
+		$(CC) $(CFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 font2text:	font2text.c
-		$(CC) $(CFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a
+		$(CC) $(CFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 install:        all
 		install -c -s $(PRGS) $(BINDIR)

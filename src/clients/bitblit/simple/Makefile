@@ -16,7 +16,7 @@ screendump:	screendump.o
 
 # snap not installed
 snap:		snap.o
-		$(CC) $(LDFLAGS) -o $@ $@.o $(LIBDIR)/libbitblit.a $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ $@.o $(LIBDIR)/libbitblit.a $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 mgrlock:	mgrlock.o
 		$(CC) $(LDFLAGS) -o $@ $@.o $(CRYPTLIB) $(LIBDIR)/libbitblit.a $(LIBDIR)/libmgr.a $(EXTRALIBS)

@@ -5,16 +5,16 @@ CFLAGS=		$(CCFLAGS) $(CPPFLAGS) -DOLDLIBMGR
 all:		client do send menus alias
 
 client:		client.o
-		$(CC) $(LDFLAGS) -o $@ client.o $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ client.o $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 do:		do.o
-		$(CC) $(LDFLAGS) -o $@ do.o $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ do.o $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 menus:		menus.o
-		$(CC) $(LDFLAGS) -o $@ menus.o $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ menus.o $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 send:		send.o
-		$(CC) $(LDFLAGS) -o $@ send.o $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ send.o $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 alias:
 		echo "alias cd 'chdir \!*;menus \`pwd\`'" >  alias

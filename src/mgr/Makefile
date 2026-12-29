@@ -16,7 +16,13 @@ OBJS=		Write.o border.o colormap.o copyright.o cut.o \
                 set_mode.o shape.o sigdata.o startup.o subs.o update.o utmp.o \
                 win_make.o win_stack.o win_subs.o write_ok.o mouse.o popen.o
 
-all:		mgr mgrlogin
+all:		mgr $(MGRLOGIN)
+
+mgr.o:		version.h
+
+font_subs.o:	default_font.h
+
+$(OBJS):	icon_server.h
 
 mgr:		$(OBJS)
 		$(CC) $(LDFLAGS) -o mgr $(OBJS) $(LIBDIR)/libbitblit.a $(EXTRALIBS) $(CRYPTLIB)
@@ -29,7 +35,7 @@ default_font.h:	$(DEFAULT_FONT) ../tools/fonttoc
 		../tools/fonttoc < $(DEFAULT_FONT) default_font > default_font.h
 
 ../tools/fonttoc:
-		(cd ../tools; make all)
+		(cd ../tools; $(MAKE) all)
 
 icon_server.h:
 		echo '/* bitmaps used by mgr server, file is created by make(1) */' > $@
@@ -41,7 +47,7 @@ icon_server.c:	../tools/bitmaptoc
 		../tools/bitmaptoc $(SERVERICONDIR)/* >> $@
 
 ../tools/bitmaptoc:
-		(cd ../tools; make all)
+		(cd ../tools; $(MAKE) all)
 
 version.h:
 		echo "/* compilation info for mgr, file is created by make(1) */" > version.h
@@ -73,7 +79,7 @@ clobber:	clean
 
 install:	all
 		install -c -s -m $(SERVER_PERM) mgr $(BINDIR)
-		install -c -s -m 755 mgrlogin $(BINDIR)
+		[ -z "$(MGRLOGIN)" ] || install -c -s -m 755 $(MGRLOGIN) $(BINDIR)
 		install -c -m 644 mgr.1 $(MANDIR)/man1
 		install -c -m 644 font.5 $(MANDIR)/man5
 

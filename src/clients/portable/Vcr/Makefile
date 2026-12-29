@@ -7,7 +7,7 @@ OBJS=           vcr.o
 all:            vcr
 
 vcr:		$(OBJS)
-		$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 install:        all
 		install -s -c vcr $(BINDIR)

@@ -7,10 +7,10 @@ PRGS=		half many test_menu test_rop hfont spot event trans
 all:		$(PRGS)
 
 spot:		spot.o $(LIBDIR)/libmgr.a
-		$(CC) $(LDLAGS) -o $@ $@.o $(LIBDIR)/libmgr.a
+		$(CC) $(LDLAGS) -o $@ $@.o $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 %:		%.c $(LIBDIR)/libmgr.a
-		$(CC) $(CFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a
+		$(CC) $(CFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 install:	all
 

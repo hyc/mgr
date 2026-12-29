@@ -5,7 +5,7 @@ CFLAGS=		$(CCFLAGS) $(CPPFLAGS)
 all:		mgrload
 
 mgrload:        mgrload.o getload.o
-		$(CC) $(LDFLAGS) -o $@ mgrload.o getload.o $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ mgrload.o getload.o $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 install:	all
 		install -s -c mgrload $(BINDIR)

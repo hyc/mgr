@@ -7,7 +7,7 @@ OBJS=		mgrsketch.o
 all:		mgrsketch
 
 mgrsketch:	$(OBJS)
-		$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBDIR)/libmgr.a -lm
+		$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBDIR)/libmgr.a -lm $(EXTRALIBS)
 
 install:        all
 		install -s -c mgrsketch $(BINDIR)

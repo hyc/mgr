@@ -7,10 +7,10 @@ PRGS=		rotate set_console
 all:		$(PRGS)
 
 rotate:		rotate.c
-		$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $@.c $(LIBDIR)/libbitblit.a
+		$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $@.c $(LIBDIR)/libbitblit.a $(EXTRALIBS)
 
 set_console:	set_console.c
-		$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a
+		$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $@.c $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 install:        all
 		install -c -s $(PRGS) $(BINDIR)

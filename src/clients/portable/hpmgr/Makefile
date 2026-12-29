@@ -7,7 +7,7 @@ OBJS=		hpmgr.o getpty.o
 all:		hpmgr
 
 hpmgr:		$(OBJS)
-		$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 install:        all
 		install -s hpmgr $(BINDIR)

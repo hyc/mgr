@@ -5,16 +5,16 @@ TARGETS=	$(PRGS) $(EXAMPLES) $(MOVIECLIENTS) $(TESTCLIENTS)
 ALLTARGETS=	$(PRGS) examples    movie           tests
 
 all:
-		for i in $(TARGETS); do (cd $$i; make all); done
+		for i in $(TARGETS); do (cd $$i; $(MAKE) all); done
 
 install:
-		for i in $(TARGETS); do (cd $$i; make install); done
+		for i in $(TARGETS); do (cd $$i; $(MAKE) install); done
 
 depend:
-		for i in $(TARGETS); do (cd $$i; make depend); done
+		for i in $(TARGETS); do (cd $$i; $(MAKE) depend); done
 
 clean:
-		for i in $(ALLTARGETS); do (cd $$i; make clean); done
+		for i in $(ALLTARGETS); do (cd $$i; $(MAKE) clean); done
 
 clobber:
-		for i in $(ALLTARGETS); do (cd $$i; make clobber); done
+		for i in $(ALLTARGETS); do (cd $$i; $(MAKE) clobber); done

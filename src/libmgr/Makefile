@@ -12,11 +12,11 @@ all:		libmgr.a
 
 libmgr.a:	$(OBJS)
 		$(RMF) $@
-		ar cq $@ $(OBJS)
+		ar cr $@ $(OBJS)
 
 install:	libmgr.a
-		install -c libmgr.a $(LIBDIR)
-		ranlib $(LIBDIR)/libmgr.a
+		install -c -m 644 libmgr.a $(LIBDIR)
+		$(RANLIB) $(LIBDIR)/libmgr.a
 		install -c -m 644 m_getborder.3 $(MANDIR)/man3/m_getborder.3
 		install -c -m 644 m_gethost.3 $(MANDIR)/man3/m_gethost.3
 

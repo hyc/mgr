@@ -13,7 +13,7 @@ depend:
 		$(MKDEP) $(MKDEPFLAGS) $(CPPFLAGS) *.c > $(MKDEPOUT)
 
 mgrplot:	$(OBJS)
-		$(CC) -o $@ $(OBJS) $(LIBDIR)/libmgr.a
+		$(CC) -o $@ $(OBJS) $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 clean:
 		$(RMF) $(OBJS)

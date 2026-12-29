@@ -33,6 +33,6 @@ widths:		widths.c
 		$(CC) -o $@ widths.c
 
 fontview:	fontview.o
-		$(CC) -o $@ $(LDFLAGS) fontview.o $(LIBDIR)/libmgr.a
+		$(CC) -o $@ $(LDFLAGS) fontview.o $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 include $(DEPFILE)

@@ -61,6 +61,9 @@ texmgr([FONTDESC=]WHEREFONTDESC)
 [FONT_DPI_DEF=   -DFONT_DPI=]DEFFONTDPI
 [ZILCH=		>]
 [RMF=		rm -f]
+[RANLIB=		ranlib]
+[MGRLOGIN=	mgrlogin]
+[ITIMERPRGS=	pilot]
 [DEPFILE=	.depend]
 
 dnl}}}

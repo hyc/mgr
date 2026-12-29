@@ -12,7 +12,7 @@ OBJS2=		xbde.o shared.o
 all:		mgrbd
 
 mgrbd:		$(OBJS1)
-		$(CC) $(LDFLAGS) -o $@ $(OBJS1) $(LIBDIR)/libmgr.a
+		$(CC) $(LDFLAGS) -o $@ $(OBJS1) $(LIBDIR)/libmgr.a $(EXTRALIBS)
 
 bitmaps:
 		(cd bitmap.orig; for i in *.bits ;\
