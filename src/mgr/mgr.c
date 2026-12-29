@@ -43,6 +43,7 @@
 #include "copyright.h"
 #include "destroy.h"
 #include "do_buckey.h"
+#include "down_load.h"
 #include "do_button.h"
 #include "do_event.h"
 #include "erase_win.h"
@@ -292,7 +293,7 @@ int main(argc,argv) int argc; char **argv;
      /*{{{  b -- set shell buffering*/
      case 'b':
           shellbuf = atoi(optarg);
-          shellbuf = BETWEEN(5,shellbuf,1024);
+          shellbuf = BETWEEN(5,shellbuf,MAXSHELL);
           break;
      /*}}}  */
      /*{{{  B -- set window buffering*/
@@ -653,7 +654,12 @@ int main(argc,argv) int argc; char **argv;
             count = Min(maxbuf,W(max)-W(current));
 #endif
 
-            i = put_window(win,W(buff)+W(current),count);
+            /* the middle of a bitmap changes nothing on the screen */
+            if ((W(flags)&W_STATE) == W_TEXT &&
+                W(esc)[W(esc_cnt)] - W(esc)[TEXT_COUNT] > W(max)-W(current))
+               i = get_text_bytes(win,W(buff)+W(current),W(max)-W(current));
+            else
+               i = put_window(win,W(buff)+W(current),count);
 #ifdef USE_X11
 			XFlush(bit_xinfo.d);
 #endif
@@ -662,6 +668,14 @@ int main(argc,argv) int argc; char **argv;
 			  W(buff)+W(current)+i));
 
             W(current) += i;
+
+            /* the rest of a down loaded text or bitmap: all at once */
+            if ((W(flags)&W_STATE) == W_TEXT && W(current) < W(max)) {
+               i = W(esc)[W(esc_cnt)] - W(esc)[TEXT_COUNT] - 1;
+               if (i > W(max)-W(current)) i = W(max)-W(current);
+               if (i > 0) W(current) += get_text_bytes(win,W(buff)+W(current),i);
+               }
+
             if (W(current) >= W(max))
                FD_CLR( W(from_fd), &to_poll);
             }

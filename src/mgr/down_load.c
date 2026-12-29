@@ -53,6 +53,18 @@ int sub;			/* window number of this window */
 }
 /*}}}  */
 
+/*{{{  get_text_bytes -- take up to n bytes of down loaded text, return their number*/
+int get_text_bytes(WINDOW *win, unsigned char *buff, int n)
+{
+  int left = W(esc)[W(esc_cnt)] - W(esc)[TEXT_COUNT];
+
+  if (n > left) n = left;
+  if (n < 1) n = 1;
+  memcpy(W(snarf)+W(esc)[TEXT_COUNT], buff, n);
+  W(esc)[TEXT_COUNT] += n;
+  return n;
+}
+/*}}}  */
 /*{{{  down_load*/
 void down_load(win,window,text) register WINDOW *win; BITMAP *window, *text;
 {

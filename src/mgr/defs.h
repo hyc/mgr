@@ -21,7 +21,8 @@
 #define MAXESC		20		/* max number of leading esc. digits */
 #define TEXT_COUNT	MAXESC-1	/* text download index */
 #define MAXBUF		80		/* max chars put to window per cycle */
-#define MAXSHELL	127		/* max chars read from shell at once (128 causes an error) ?! */
+#define MAXSHELL	1024		/* max chars read from shell at once */
+#define MAXGIMME	127		/* max chars that a program can send itself */
 #define POLL_INT	0		/* us's of pause at each select */
 #define MAXNAME		35		/* max argv[0] length */
 #define MAXTTY		35		/* max tty device name length */

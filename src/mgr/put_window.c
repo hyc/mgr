@@ -593,7 +593,7 @@ int put_window(WINDOW *win, unsigned char *buff, int buff_count)
         /*{{{  E_GIMME      -- snarf text into input queue*/
         case E_GIMME:
               W(esc)[TEXT_COUNT] = 0;
-              if (W(esc)[cnt]>0 && W(esc)[cnt]<MAXSHELL &&
+              if (W(esc)[cnt]>0 && W(esc)[cnt]<MAXGIMME &&
                          (W(snarf)=malloc(W(esc)[cnt]+1)) != (char *)0)
                  W(flags) |= W_TEXT;
               W(code) = T_GIMME;
